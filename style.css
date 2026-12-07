@@ -242,6 +242,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .btn.primary { background: var(--blue-bg); border-color: var(--blue-bg); color: #fff; }
 .btn.danger { color: var(--red); border-color: rgba(242,73,92,.5); }
 .btn:disabled { opacity: .45; }
+/* «Вийти з WayBack» - завжди внизу меню, на кожній вкладці */
+#sheet .sheet-body { display: flex; flex-direction: column; }
+#sheet .sheet-body > * { flex-shrink: 0; }
+.sheet-foot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); margin: auto -12px 0; padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+  background: var(--bg); border-top: 1px solid var(--border); z-index: 2; }
+.exit-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; font-size: 14.5px;
+  color: var(--red); border-color: rgba(242,73,92,.45); }
+.exit-btn svg { width: 18px; height: 18px; }
 
 .progress { height: 6px; background: var(--panel2); border-radius: 3px; overflow: hidden; margin: 8px 0; }
 .progress div { height: 100%; width: 0; background: var(--green); transition: width .2s; }

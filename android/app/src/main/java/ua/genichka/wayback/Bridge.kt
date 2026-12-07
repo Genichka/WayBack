@@ -105,6 +105,12 @@ class Bridge(private val act: MainActivity) {
         false
     }
 
+    /** «Вийти з WayBack» у меню: закрити додаток і прибрати його зі списку нещодавніх. */
+    @JavascriptInterface
+    fun exit() {
+        act.runOnUiThread { act.finishAndRemoveTask() }
+    }
+
     @JavascriptInterface
     fun share(title: String, text: String) {
         act.runOnUiThread {

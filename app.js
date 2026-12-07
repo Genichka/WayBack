@@ -1,7 +1,7 @@
 /* WayBack — повернись на точку. PWA, працює онлайн і офлайн. */
 'use strict';
 
-const APP_VERSION = '1.31.1';
+const APP_VERSION = '1.32.0';
 const $ = (s) => document.querySelector(s);
 // Android-додаток (WebView) підкладає window.WayBackNative; у браузері його немає
 const NATIVE = typeof window.WayBackNative !== 'undefined';
@@ -2636,6 +2636,31 @@ function showTab(tab) {
 $('#tabs').onclick = (e) => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); };
 $('#sheet').onclick = (e) => { if (e.target.closest('[data-close]')) closeSheet(); };
 $('#menuBtn').onclick = () => openSheet();
+
+/* ---------- вийти з WayBack ----------
+   Точки, архів і налаштування вже збережені. Якщо зараз пишеться слід - спершу
+   питаємо і зберігаємо його в архів (інакше після виходу запис обірвався б).
+   Android-додаток закривається сам (WayBackNative.exit); браузер дозволяє закрити
+   вкладку кнопкою не завжди - тоді підказуємо, як закрити звичайно. */
+async function exitApp() {
+  if (S.track) {
+    const ok = await confirmBox('Вийти з WayBack?', 'Зараз пишеться слід. Він збережеться в архів, і запис зупиниться.', 'Зберегти й вийти');
+    if (!ok) return;
+    finishTrack(Date.now());
+  }
+  try { if (S.track) saveTrack(true); } catch (e) { /* */ }
+  closeSheet();
+  if (NATIVE && typeof WayBackNative.exit === 'function') { try { WayBackNative.exit(); return; } catch (e) { /* */ } }
+  try { window.close(); } catch (e) { /* */ }
+  setTimeout(() => {
+    if (document.hidden) return;
+    modal({ title: 'Вийти з WayBack', ok: 'Зрозуміло', cancel: '', validate: () => true,
+      html: `<p class="note" style="font-size:14px;color:var(--text);line-height:1.5">${NATIVE
+        ? 'Телефон не дозволив закрити WayBack кнопкою. Закрий його звичайно: відкрий список нещодавніх програм і змахни картку WayBack.'
+        : 'Браузер не дозволив закрити вкладку кнопкою. Закрий вкладку чи вікно WayBack звичайно.'}<br><br>Точки й прогулянки збережено — наступного разу все відкриється як було.</p>` });
+  }, 400);
+}
+$('#exitBtn').onclick = exitApp;
 function openHist() { closeSheet(); $('#trkCard').classList.add('hidden'); $('#histSheet').classList.remove('hidden'); renderTrackList(); }
 function closeHist() { $('#histSheet').classList.add('hidden'); if (S.shownTrackId && !S.navOpen) $('#trkCard').classList.remove('hidden'); }
 $('#histBtn').onclick = openHist;
